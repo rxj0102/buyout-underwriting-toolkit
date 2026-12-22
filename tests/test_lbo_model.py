@@ -90,6 +90,15 @@ def test_upside_case_outperforms_base_which_outperforms_downside():
     results = run_all_cases(target)
     assert results["upside"].moic > results["base"].moic > results["downside"].moic
     assert results["upside"].irr > results["base"].irr > results["downside"].irr
+    assert results["downside"].irr > results["stress"].irr
+
+
+def test_stress_case_shrinks_the_business_whatever_the_plan_says():
+    for growth in (0.02, 0.16):
+        res = run_all_cases(make_target(revenue_growth_rate=growth))["stress"]
+        revenue = [y.revenue for y in res.schedule]
+        assert revenue == sorted(revenue, reverse=True)
+        assert res.assumptions.revenue_growth_rate == pytest.approx(-0.05)
 
 
 def test_unswept_cash_reaches_exit_equity():

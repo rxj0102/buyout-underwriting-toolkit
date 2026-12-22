@@ -253,6 +253,8 @@ def render_memo_markdown(memo: InvestmentMemo) -> str:
     lines.append(f"| Downside | {downside.moic:.2f}x | {downside.irr:.1%} |")
     lines.append(f"| Base | {base.moic:.2f}x | {base.irr:.1%} |")
     lines.append(f"| Upside | {upside.moic:.2f}x | {upside.irr:.1%} |")
+    stress = memo.lbo_cases["stress"]
+    lines.append(f"| Stress (revenue shrinks 5% a year) | {stress.moic:.2f}x | {stress.irr:.1%} |")
     lines.append("")
     lines.append("### Add-On Synergy Case")
     lines.append(f"- Platform: {sc.platform_name}")

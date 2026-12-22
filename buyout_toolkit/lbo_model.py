@@ -114,6 +114,12 @@ CASE_OVERRIDES: Dict[str, Dict[str, float]] = {
         "margin_expansion_bps_per_year": -0.006,
         "exit_multiple_delta": -0.75,
     },
+    # The downside only trims a fast grower's plan. This one replaces the plan with a shrinking business.
+    "stress": {
+        "revenue_growth_rate": -0.05,
+        "margin_expansion_bps_per_year": -0.01,
+        "exit_multiple_delta": -1.5,
+    },
 }
 
 
@@ -133,7 +139,7 @@ def default_assumptions(target: Target) -> LboAssumptions:
 def apply_case(assumptions: LboAssumptions, case: str) -> LboAssumptions:
     """Return a new ``LboAssumptions`` with the named case's deltas
     applied to the base assumptions. ``case`` must be one of
-    'base', 'upside', 'downside'.
+    'base', 'upside', 'downside', 'stress'.
     """
     if case not in CASE_OVERRIDES:
         raise ValueError(f"Unknown case '{case}'; expected one of {list(CASE_OVERRIDES)}")
@@ -143,7 +149,7 @@ def apply_case(assumptions: LboAssumptions, case: str) -> LboAssumptions:
 
     return replace(
         assumptions,
-        revenue_growth_rate=assumptions.revenue_growth_rate
+        revenue_growth_rate=overrides.get("revenue_growth_rate", assumptions.revenue_growth_rate)
         + overrides.get("revenue_growth_rate_delta", 0.0),
         margin_expansion_bps_per_year=assumptions.margin_expansion_bps_per_year
         + overrides.get("margin_expansion_bps_per_year", 0.0),
@@ -284,7 +290,7 @@ def run_lbo_case(
     target: Target, case: str = "base", base_assumptions: Optional[LboAssumptions] = None
 ) -> LboResult:
     """Run the full LBO (sources & uses, schedule, exit) for the given
-    case ('base', 'upside', or 'downside').
+    case ('base', 'upside', 'downside' or 'stress').
     """
     base_assumptions = base_assumptions or default_assumptions(target)
     assumptions = apply_case(base_assumptions, case)
@@ -325,7 +331,7 @@ def run_lbo_case(
 def run_all_cases(
     target: Target, base_assumptions: Optional[LboAssumptions] = None
 ) -> Dict[str, LboResult]:
-    """Convenience helper: run base, upside, and downside cases and
+    """Convenience helper: run base, upside, downside and stress cases and
     return them keyed by case name.
     """
     base_assumptions = base_assumptions or default_assumptions(target)

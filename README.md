@@ -49,13 +49,26 @@ buyout_toolkit/
     diligence_tracker.py    # 5. DD checklist + readiness rollup
     investment_memo.py      # 6. IC memo assembled from the modules above
 tests/
-    test_*.py                # pytest suite (35 tests)
+    test_*.py                # pytest suite (43 tests)
 requirements.txt
 README.md
 ```
 
 Every module is runnable directly (`python3 -m buyout_toolkit.<module>`)
 and prints a worked example using the top-ranked synthetic target.
+
+## The Excel model
+
+[excel/lbo_model.xlsx](excel/lbo_model.xlsx) is the same LBO as a workbook with live formulas: sources and uses, a five-year debt schedule with a cash sweep, returns for an exit in any year, a breakdown of where the equity gain comes from, and IRR by exit multiple. Each case has its own sheet and all inputs sit on one page. `tests/test_excel_lbo.py` checks it against the Python model year by year.
+
+| Year 5 exit, synthetic target | Base | Upside | Downside | Stress |
+|---|---|---|---|---|
+| Multiple of money | 4.62x | 6.37x | 2.53x | 0.17x |
+| IRR | 35.8% | 44.8% | 20.4% | -29.8% |
+
+The downside case only trims the plan of a fast-growing target: revenue still grows 11.5% a year. The stress case drops the plan. Revenue shrinks 5% a year, margin falls a point a year and the exit multiple is 1.5 turns lower. Debt is still serviced every year, but about 83% of the equity is lost.
+
+    python excel/build_lbo.py    # rebuild it (needs openpyxl and LibreOffice)
 
 ## Methodology by module
 
@@ -101,7 +114,7 @@ seller note + sponsor equity, which balance by construction) and projects
 a **5-year operating and debt-paydown schedule**: EBITDA growth, cash
 interest, mandatory amortization, and a 100% free-cash-flow sweep that
 pays down senior debt first, then the PIK-accruing seller note. Exit is
-modeled at a terminal EBITDA multiple in **base, upside, and downside**
+modeled at a terminal EBITDA multiple in **base, upside, downside and stress**
 cases (varying growth, margin trajectory, and exit multiple), producing
 platform-level **IRR and MOIC** for each case.
 
@@ -176,7 +189,7 @@ python3 -m buyout_toolkit.investment_memo
 python3 -m pytest -q
 ```
 
-The suite (35 tests) covers pipeline scoring logic, sources & uses
+The suite (43 tests) covers pipeline scoring logic, sources & uses
 balancing, debt paydown math, synergy delta calculations, and diligence
 rollup logic, in addition to valuation cross-checks and end-to-end memo
 assembly.
@@ -200,7 +213,7 @@ uv run pytest -q   # runs the test suite
 
 ### Runtime
 
-The test suite (36 tests) finishes in about 1 seconds on the machine above, including any data downloads it triggers.
+The test suite (43 tests) finishes in about 1 seconds on the machine above, including any data downloads it triggers.
 
 ### Citation
 
